@@ -39,10 +39,6 @@ import kotlinx.coroutines.*
 @Composable
 internal fun PlaySettings(close: ()->Unit) {
     val prefs=LocalContext.current.getSharedPreferences("manet",0)
-    var seconds by remember { mutableStateOf(prefs.getInt("seconds",5).toString()) }
-    var shuffle by remember { mutableStateOf(prefs.getBoolean("shuffle",false)) }
-    var loop by remember { mutableStateOf(prefs.getBoolean("loop",true)) }
-    var mute by remember { mutableStateOf(prefs.getBoolean("mute",true)) }
     var frequency by remember { mutableIntStateOf(prefs.getInt("frequency",0)) }
     val context=LocalContext.current
     val initial=remember { java.time.LocalDateTime.now().plusDays(1).withHour(2).withMinute(0).withSecond(0).withNano(0) }
@@ -50,16 +46,8 @@ internal fun PlaySettings(close: ()->Unit) {
     var menu by remember { mutableStateOf(false) }
     var changed by remember { mutableStateOf(false) }
     val next=RetrySchedule.next(frequency,anchor)
-    AlertDialog(onDismissRequest=close,title={ Text("设置") },text={
+    AlertDialog(onDismissRequest=close,title={ Text("待归类人脸") },text={
         Column(Modifier.verticalScroll(rememberScrollState())) {
-            Text("幻灯片",style=MaterialTheme.typography.titleMedium)
-            OutlinedTextField(seconds,{ seconds=it.filter(Char::isDigit).take(5) },label={ Text("每项时长（秒）") },singleLine=true)
-            Text("视频从头开始，短片自动循环到指定时长。",style=MaterialTheme.typography.bodySmall)
-            Row(verticalAlignment=Alignment.CenterVertically) { Checkbox(shuffle,{shuffle=it}); Text("随机洗牌") }
-            Row(verticalAlignment=Alignment.CenterVertically) { Checkbox(loop,{loop=it}); Text("循环播放") }
-            Row(verticalAlignment=Alignment.CenterVertically) { Checkbox(mute,{mute=it}); Text("视频静音") }
-            HorizontalDivider()
-            Text("待归类人脸",style=MaterialTheme.typography.titleMedium)
             Box {
                 TextButton(onClick={menu=true}) { Text("自动重试 · "+RetrySchedule.choices[frequency]+" ▾") }
                 DropdownMenu(expanded=menu,onDismissRequest={menu=false}) {
@@ -89,10 +77,8 @@ internal fun PlaySettings(close: ()->Unit) {
             if(last>0) Text("上次自动归类 "+prefs.getInt("lastCount",0)+" 张脸",style=MaterialTheme.typography.bodySmall)
         }
     },confirmButton={
-        TextButton(enabled=(seconds.toIntOrNull() ?: 0)>0 && (!changed || frequency==0 || next!=null),onClick={
+        TextButton(enabled=(!changed || frequency==0 || next!=null),onClick={
             if(changed) RetrySchedule.save(context,frequency,anchor)
-            prefs.edit().putInt("seconds",seconds.toInt()).putBoolean("shuffle",shuffle)
-                .putBoolean("loop",loop).putBoolean("mute",mute).apply()
             close()
         }) { Text("保存") }
     },dismissButton={ TextButton(onClick=close) { Text("取消") } })

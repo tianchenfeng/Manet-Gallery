@@ -11,6 +11,10 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.grid.*
+import androidx.compose.foundation.lazy.staggeredgrid.*
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -92,12 +96,34 @@ internal fun ManetHome(vm: GalleryViewModel) {
         var coverChoice by remember { mutableStateOf<PersonRow?>(null) }
         var coverRevision by remember { mutableIntStateOf(0) }
         fun reset() { companions=emptySet();only=false;page=0; person=null; folder=null; term=""; pick=false }
-        fun backToPeople() {reset();page=2}
-        BackHandler(page!=0 || person!=null || folder!=null || term.isNotEmpty()) {
-            if(page==2 && person!=null) backToPeople()
-            else if(page==1 && person!=null) page=2
-            else reset()
+        var history by remember { mutableStateOf(emptyList<()->Unit>()) }
+        fun push() {
+            val oldPage=page; val oldFolder=folder; val oldPerson=person; val oldTerm=term
+            val oldOnly=only; val oldCompanions=companions
+            val restore:()->Unit={
+                page=oldPage; folder=oldFolder; person=oldPerson; term=oldTerm
+                only=oldOnly; companions=oldCompanions;pick=false
+            }
+            history=history+restore
         }
+        fun go(id:Int) { push();reset();page=id }
+        fun back() {
+            val restore=history.lastOrNull()
+            if(restore==null) reset() else {history=history.dropLast(1);restore()}
+        }
+        fun backToPeople() {back()}
+        BackHandler(history.isNotEmpty() || page!=0 || person!=null || folder!=null || term.isNotEmpty()) { back() }
+        var columns by remember {mutableIntStateOf(prefs.getInt("columns",0))}
+        var grouped by remember {mutableStateOf(prefs.getBoolean("dates",true))}
+        var reverse by remember {mutableStateOf(prefs.getBoolean("reverse",false))}
+        fun toggleVideo(){video=!video;prefs.edit().putBoolean("video",video).apply();session=null}
+        fun displayColumns()=if(columns in 2..5) columns else if(folder!=null && page!=2) 2 else 3
+        fun cycle(){columns=if(displayColumns()==5) 2 else displayColumns()+1;prefs.edit().putInt("columns",columns).apply()}
+        fun group(){grouped=!grouped;prefs.edit().putBoolean("dates",grouped).apply()}
+        fun sort(){reverse=!reverse;prefs.edit().putBoolean("reverse",reverse).apply()}
+        val albumGrid=rememberLazyGridState()
+        val overviewList=androidx.compose.foundation.lazy.rememberLazyListState()
+        val timeline=rememberLazyStaggeredGridState()
         CompositionLocalProvider(LocalShowVideo provides video) {
         if(configure) PlaySettings { configure=false }
         var review by remember { mutableStateOf(false) }
@@ -198,40 +224,33 @@ internal fun ManetHome(vm: GalleryViewModel) {
         // A sibling of the scaffold, so the grid cannot consume the viewer's height.
         Box(Modifier.fillMaxSize()) {
         val detail=page==2 && person!=null
-        Column(Modifier.safeDrawingPadding()) {
-            if(!detail) {
-            Row(Modifier.fillMaxWidth().padding(horizontal=16.dp),verticalAlignment=Alignment.CenterVertically) {
-                Text("Manet",Modifier.weight(1f),style=MaterialTheme.typography.headlineMedium)
-                Text("显示视频  ")
-                Switch(video,{ video=it; prefs.edit().putBoolean("video",it).apply(); session=null })
-                TextButton(onClick={ configure=true }) { Text("设置") }
-                TextButton(onClick=request) { Text(if(access.isLimited) "追加授权" else "权限") }
+        val dock=page in listOf(0,5,6) && folder==null && person==null
+        val title=folder?.path?.albumName() ?: listOf("照片","本机相册","人物","收藏","文件夹名单","合集","设置","搜索")[page]
+        @Composable fun Header(actions:@Composable ()->Unit={}) {
+            Row(Modifier.fillMaxWidth().height(60.dp).padding(horizontal=8.dp),verticalAlignment=Alignment.CenterVertically) {
+                if(!dock || history.isNotEmpty()) IconButton(onClick={back()}) {Icon(painterResource(R.drawable.m_back),"返回")}
+                Text(title,Modifier.weight(1f).padding(start=10.dp),maxLines=1,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    style=MaterialTheme.typography.headlineSmall)
+                actions()
             }
-            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceEvenly) {
-                listOf("时间轴","文件夹","人物","收藏","名单").forEachIndexed { i,label ->
-                    TextButton(onClick={ reset(); page=i }) {
-                        Text(label,color=if(page==i) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                            style=if(page==i) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyMedium)
-                    }
-                }
-            }
+        }
+        Column(Modifier.safeDrawingPadding().fillMaxSize()) {
+        Column(Modifier.weight(1f).fillMaxWidth()) {
+            if(page in listOf(1,4,5,6) || page==2 && !detail) Header {
+                if(page==1 || page==5) TextButton(onClick={go(4)}) {Text("管理名单")}
             }
             if (engine==LibraryEngineState.Indexing || engine==LibraryEngineState.Starting) LinearProgressIndicator(Modifier.fillMaxWidth())
             if (engine==LibraryEngineState.Error) Text("媒体索引异常，请检查权限并重新打开相册")
             if (manage) {
                 FolderManager(dao,backup,vm::folderRulesChanged)
-            } else if(page==1) {
-                val rows by remember(video) { dao.directories(video,false) }.collectAsStateWithLifecycle(emptyList())
-                LazyColumn {
-                    items(rows) { row ->
-                        ListItem(headlineContent={ Text(row.path.trimEnd('/').substringAfterLast('/').ifEmpty { "根目录" }) },
-                            supportingContent={ Text(row.volumeName+"/"+row.path) },
-                            trailingContent={ Text(row.total.toString()) },
-                            modifier=Modifier.clickable {
-                                folder=ManetBlock(row.volumeName,row.path); page=if(person==null) 0 else 2
-                            })
-                    }
-                }
+            } else if(page==6) {
+                GallerySettings(vm,video,::toggleVideo,::go,request,{configure=true},displayColumns(),::cycle,grouped,::group,reverse,::sort)
+            } else if(page==1 || page==5) {
+                Albums(dao,video,loader,persons,page==5,albumGrid,overviewList,::go,
+                    {id->go(2);person=id},{id->
+                        if(page==1 && person!=null) {back();folder=id}
+                        else {go(0);folder=id}
+                    })
             } else if (page==2 && person==null) {
                 val coverage by produceState<ScanCoverage?>(null,analysis.requested,analysis.paused,analysis.status) {
                     do {
@@ -255,7 +274,7 @@ internal fun ManetHome(vm: GalleryViewModel) {
                     else -> "尚未开启，开启后将分析照片及视频抽帧"
                 },Modifier.padding(horizontal=16.dp))
                 if(review) SuggestionDialog(persons,dao,loader,refiner,video,{ review=false }) { id ->
-                    review=false; person=id; page=2
+                    review=false; push();person=id; page=2
                 }
                 Row(Modifier.horizontalScroll(rememberScrollState())) {
                     TextButton(onClick={ if(!analysis.consentGranted) vm.enablePeopleRecognition(); vm.analyzeAllPeople() }) { Text("扫描全部") }
@@ -273,7 +292,7 @@ internal fun ManetHome(vm: GalleryViewModel) {
                 }
                 val pending by remember(video) { dao.pendingCount(video) }.collectAsStateWithLifecycle(0L)
                 Row(Modifier.horizontalScroll(rememberScrollState())) {
-                    TextButton(onClick={ person="@pending"; page=2 }) { Text("待归类 · $pending") }
+                    TextButton(onClick={ push();person="@pending"; page=2 }) { Text("待归类 · $pending") }
                     TextButton(enabled=pending>0 && !working,onClick={
                         working=true
                         update {
@@ -288,7 +307,7 @@ internal fun ManetHome(vm: GalleryViewModel) {
                 LazyVerticalGrid(GridCells.Adaptive(92.dp),state=peopleGrid,
                     verticalArrangement=Arrangement.spacedBy(14.dp),contentPadding=PaddingValues(10.dp)) {
                     items(persons,key={ it.clusterId }) { row ->
-                        Column(Modifier.combinedClickable(onClick={person=row.clusterId},
+                        Column(Modifier.combinedClickable(onClick={push();person=row.clusterId},
                             onLongClick={edit=row}),horizontalAlignment=Alignment.CenterHorizontally) {
                             key(coverRevision) { Portrait(dao,row,loader,84) }
                             row.displayName?.let { Text(it,maxLines=1,style=MaterialTheme.typography.bodyMedium) }
@@ -305,7 +324,8 @@ internal fun ManetHome(vm: GalleryViewModel) {
                         base.filter { it.keyId in allowed }
                     }.flowOn(Dispatchers.Default)
                 }
-                val shots by flow.collectAsStateWithLifecycle(emptyList())
+                val raw by flow.collectAsStateWithLifecycle(emptyList())
+                val shots=remember(raw,reverse){ if(reverse) raw.asReversed() else raw }
                 val current=persons.find { it.clusterId==person }
                 fun play(random:Boolean) {
                     if(shots.isNotEmpty()) session=Session(shots,0,PlayOptions(prefs.getInt("seconds",5).coerceAtLeast(1),
@@ -324,9 +344,9 @@ internal fun ManetHome(vm: GalleryViewModel) {
                                     DropdownMenuItem(text={Text("更换精选头像")},onClick={coverChoice=row;menu=false})
                                     DropdownMenuItem(text={Text("命名与合并")},onClick={edit=row;menu=false})
                                 }
-                                DropdownMenuItem(text={Text("选文件夹")},onClick={page=1;menu=false})
+                                DropdownMenuItem(text={Text("选文件夹")},onClick={push();page=1;menu=false})
                                 DropdownMenuItem(text={Text("重置筛选")},onClick={companions=emptySet();only=false;term="";folder=null;menu=false})
-                                DropdownMenuItem(text={Text("设置")},onClick={configure=true;menu=false})
+                                DropdownMenuItem(text={Text("设置")},onClick={go(6);menu=false})
                             }
                         }
                     }
@@ -367,19 +387,33 @@ internal fun ManetHome(vm: GalleryViewModel) {
                     }
                     if(shots.isEmpty()) Text("暂无匹配的媒体",Modifier.padding(16.dp))
                 } else {
-                Row(Modifier.padding(horizontal=12.dp),verticalAlignment=Alignment.CenterVertically) {
-                    OutlinedTextField(term,{ term=it },Modifier.weight(1f),singleLine=true,
-                        placeholder={ Text("文件名、路径或人名") })
-                    TextButton(enabled=shots.isNotEmpty(),onClick={
-                        session=Session(shots,0,PlayOptions(prefs.getInt("seconds",5).coerceAtLeast(1),
-                            prefs.getBoolean("shuffle",false),prefs.getBoolean("loop",true),prefs.getBoolean("mute",true)))
-                    }) { Text("幻灯片") }
+                var menu by remember {mutableStateOf(false)}
+                Header {
+                    if(page!=7) IconButton(onClick={go(7)}) {Icon(painterResource(R.drawable.m_search),"搜索")}
+                    Box {
+                        IconButton(onClick={menu=true}) {Icon(painterResource(R.drawable.m_more),"更多")}
+                        DropdownMenu(expanded=menu,onDismissRequest={menu=false}) {
+                            @Composable fun Entry(label:String,action:()->Unit) {
+                                DropdownMenuItem(text={Text(label)},onClick={menu=false;action()})
+                            }
+                            Entry(if(reverse) "排序 · 最早优先" else "排序 · 最新优先",::sort)
+                            Entry(if(grouped) "取消日期分组" else "按日期分组",::group)
+                            Entry("列数 · ${displayColumns()}",::cycle)
+                            Entry("筛选人物"){pick=true}
+                            Entry("选择相册"){go(1)}
+                            HorizontalDivider()
+                            Entry("幻灯片"){play(prefs.getBoolean("shuffle",false))}
+                            Entry("随机幻灯片"){play(true)}
+                            Entry(if(video) "全局隐藏视频" else "全局显示视频",::toggleVideo)
+                            Entry("设置"){go(6)}
+                        }
+                    }
                 }
-                Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal=12.dp),verticalAlignment=Alignment.CenterVertically) {
-                    Text("${shots.size} 项")
-                    TextButton(onClick={ page=1 }) { Text(folder?.path ?: "选文件夹") }
+                if(page==7) OutlinedTextField(term,{term=it},Modifier.fillMaxWidth().padding(12.dp),singleLine=true,
+                    placeholder={Text("文件名、路径或人名")},shape=RoundedCornerShape(24.dp))
+                if(person!=null) Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal=12.dp),verticalAlignment=Alignment.CenterVertically) {
+                    TextButton(onClick={pick=true}){Text("＋ 人物")}
                     if(person!="@pending") {
-                        if(page!=2) TextButton(onClick={pick=true}) { Text("选人物") }
                         val ids=if(page==2) companions else listOfNotNull(person).toSet()+companions
                         ids.forEach { id ->
                             persons.find { it.clusterId==id }?.let { row ->
@@ -393,7 +427,7 @@ internal fun ManetHome(vm: GalleryViewModel) {
                             }
                         }
                     }
-                    TextButton(onClick={ if(page==2){companions=emptySet();only=false;folder=null;term=""} else reset() }) { Text("重置") }
+                    TextButton(onClick={ companions=emptySet();only=false;person=null }) { Text("重置") }
                 }
                 }
                 if(pick) {
@@ -421,18 +455,25 @@ internal fun ManetHome(vm: GalleryViewModel) {
                     }){Text("应用")}},dismissButton={TextButton(onClick={pick=false}){Text("取消")}})
                 }
 
-                val dates by produceState<Map<java.time.LocalDate,List<Shot>>>(emptyMap(),shots) {
-                    value=withContext(Dispatchers.Default) {
-                        val zone=ZoneId.systemDefault()
-                        shots.groupBy { Instant.ofEpochMilli(it.timelineSortMillis).atZone(zone).toLocalDate() }
-                    }
+                val waterfall=folder!=null && !detail
+                val dates=remember(shots,grouped,detail) {
+                    val zone=ZoneId.systemDefault()
+                    if(!grouped || detail) mapOf(null to shots)
+                    else shots.groupBy { Instant.ofEpochMilli(it.timelineSortMillis).atZone(zone).toLocalDate() }
                 }
-                LazyVerticalGrid(if(detail) GridCells.Adaptive(82.dp) else GridCells.Adaptive(108.dp),horizontalArrangement=Arrangement.spacedBy(2.dp),
-                    verticalArrangement=Arrangement.spacedBy(2.dp)) {
+                val grid=if(page==0 && folder==null && person==null) timeline else rememberLazyStaggeredGridState()
+                val count=displayColumns()
+                LazyVerticalStaggeredGrid(StaggeredGridCells.Fixed(count),state=grid,
+                    horizontalArrangement=Arrangement.spacedBy(if(waterfall) 5.dp else 2.dp),
+                    verticalItemSpacing=if(waterfall) 5.dp else 2.dp,contentPadding=PaddingValues(if(waterfall) 5.dp else 0.dp)) {
                     dates.forEach { (date,group) ->
-                        if(!detail) item(span={ GridItemSpan(maxLineSpan) }) { Text(date.toString(),Modifier.padding(12.dp),style=MaterialTheme.typography.titleSmall) }
-                        itemsIndexed(group,key={ _,s -> s.keyId.toString() }) { _,s ->
-                            Box(Modifier.aspectRatio(1f).background(MaterialTheme.colorScheme.surfaceVariant).combinedClickable(
+                        if(date!=null) item(span=StaggeredGridItemSpan.FullLine) {
+                            Text(date.toString(),Modifier.padding(12.dp),style=MaterialTheme.typography.titleSmall)
+                        }
+                        items(group,key={it.keyId.toString()}) { s ->
+                            val ratio=if(waterfall && s.height>0 && s.width>0) (s.width.toFloat()/s.height).coerceIn(.55f,2f) else 1f
+                            Box(Modifier.aspectRatio(ratio).clip(RoundedCornerShape(if(waterfall) 8.dp else 0.dp))
+                                .background(MaterialTheme.colorScheme.surfaceVariant).combinedClickable(
                                 onLongClick=if(!detail || current==null) null else ({
                                     update {
                                         val faces=dao.faces(s.volumeName,s.mediaStoreId).first().filter { it.clusterId==current.clusterId }
@@ -456,6 +497,10 @@ internal fun ManetHome(vm: GalleryViewModel) {
                 }
 
             }
+        }
+        if(dock) GalleryDock(page){id->
+            if(id==7) go(id) else {history=emptyList();reset();page=id}
+        }
         }
                 session?.let { active ->
                     ManetViewer(active.shots,active.start,active.options,db,persons, { session=null },

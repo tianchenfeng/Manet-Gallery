@@ -52,8 +52,30 @@ internal fun FolderManager(dao:ManetDao,backup:FolderBackup,onChanged:()->Unit) 
         filter=0
         query=""
     }
-    val create=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { file ->
-        if(file!=null) runAction { status=backup.bind(file) }
+    var existing by remember { mutableStateOf<Pair<android.net.Uri,FolderRules>?>(null) }
+    val treePicker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { tree ->
+        if(tree!=null) runAction {
+            val saved=backup.preview(tree)
+            if(saved!=null) existing=tree to saved
+            else status=backup.bindTree(tree,null,false,onChanged)
+        }
+    }
+    existing?.let { (tree,saved) ->
+        fun attach(restore:Boolean) {
+            existing=null
+            runAction {
+                status=backup.bindTree(tree,saved,restore,onChanged)
+                selected=emptySet(); filter=0; query=""
+            }
+        }
+        AlertDialog(onDismissRequest={existing=null},title={Text("发现已有名单备份")},
+            text={Text("Manet-folders.json · "+(if(saved.whitelist) "白名单模式" else "黑名单模式")+
+                "\n黑名单 "+saved.black.size+" 个目录，白名单 "+saved.white.size+" 个目录。恢复会替换当前名单，覆盖会替换原文件。后续更改将自动同步。")},
+            confirmButton={TextButton(onClick={attach(true)}){Text("恢复并关联")}},
+            dismissButton={Row {
+                TextButton(onClick={existing=null}){Text("取消")}
+                TextButton(onClick={attach(false)}){Text("用当前名单覆盖")}
+            }})
     }
     val open=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { file ->
         if(file!=null) runAction { val parsed=backup.read(file); importing=true;proposal=parsed }
@@ -92,7 +114,7 @@ internal fun FolderManager(dao:ManetDao,backup:FolderBackup,onChanged:()->Unit) 
             Box {
                 TextButton(enabled=!busy,onClick={menu=true}) {Text("JSON 备份")}
                 DropdownMenu(expanded=menu,onDismissRequest={menu=false}) {
-                    DropdownMenuItem(text={Text("选择自动备份文件")},onClick={menu=false;create.launch("Manet-folders.json")})
+                    DropdownMenuItem(text={Text("固定备份文件夹")},onClick={menu=false;treePicker.launch(null)})
                     DropdownMenuItem(text={Text("导入 JSON")},onClick={menu=false;open.launch(arrayOf("application/json","text/plain","application/octet-stream"))})
                     DropdownMenuItem(text={Text("立即同步")},onClick={menu=false;runAction {status=backup.sync(true)}})
                     if(backup.linked) DropdownMenuItem(text={Text("停止外部同步")},onClick={menu=false;runAction {status=backup.unbind()}})
@@ -104,7 +126,7 @@ internal fun FolderManager(dao:ManetDao,backup:FolderBackup,onChanged:()->Unit) 
         Text("参与分析 ${rows.filterNot { it.blocked }.sumOf { it.total }} 项 · 已排除 ${rows.filter { it.blocked }.sumOf { it.total }} 项",
             style=MaterialTheme.typography.titleSmall)
         Text(if(busy) "正在更新…" else status,style=MaterialTheme.typography.bodySmall)
-        if(!backup.linked) Text("重装前请在 JSON 备份中选本地文件。",style=MaterialTheme.typography.bodySmall)
+        if(!backup.linked) Text("选择固定文件夹后自动更新 Manet-folders.json，建议使用 Documents/Manet。",style=MaterialTheme.typography.bodySmall)
         OutlinedTextField(query,{query=it;selected=emptySet()},Modifier.fillMaxWidth(),singleLine=true,
             placeholder={Text("搜索目录路径，子目录分别设置")})
         Row(Modifier.horizontalScroll(rememberScrollState()),verticalAlignment=Alignment.CenterVertically) {

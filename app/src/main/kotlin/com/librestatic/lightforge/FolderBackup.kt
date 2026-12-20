@@ -3,6 +3,7 @@ package com.librestatic.lightforge
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.provider.DocumentsContract as Docs
 import android.util.AtomicFile
 import com.librestatic.lightforge.core.database.FolderRules
 import com.librestatic.lightforge.core.database.ManetBlock
@@ -74,18 +75,49 @@ internal class FolderBackup(context:Context, private val dao:ManetDao) {
         FolderJson.decode(bytes)
     }
 
-    suspend fun bind(file:Uri)=withContext(Dispatchers.IO) {
-        lock.withLock {
-            app.contentResolver.takePersistableUriPermission(file,Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
-            val previous=uri
-            prefs.edit().putString("uri",file.toString()).putBoolean("dirty",true).commit()
-            if(previous!=null && previous!=file) release(previous)
-            persist(dao.readRules())
+    private val flags=Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+    private val name="Manet-folders.json"
+    private fun find(tree:Uri):Uri? {
+        val children=Docs.buildChildDocumentsUriUsingTree(tree,Docs.getTreeDocumentId(tree))
+        val fields=arrayOf(Docs.Document.COLUMN_DOCUMENT_ID,Docs.Document.COLUMN_DISPLAY_NAME)
+        requireNotNull(app.contentResolver.query(children,fields,null,null,null)).use { cursor ->
+            while(cursor.moveToNext()) if(name.equals(cursor.getString(1),true))
+                return Docs.buildDocumentUriUsingTree(tree,cursor.getString(0))
+        }
+        return null
+    }
+
+    suspend fun preview(tree:Uri)=withContext(Dispatchers.IO) { find(tree)?.let { read(it) } }
+
+    suspend fun bindTree(tree:Uri,expected:FolderRules?,restore:Boolean,onChanged:()->Unit)=
+        withContext(NonCancellable+Dispatchers.IO) {
+            lock.withLock {
+                require(preview(tree)==expected)
+                app.contentResolver.takePersistableUriPermission(tree,flags)
+                val previous=uri
+                if(restore) dao.writeRules(requireNotNull(expected))
+                prefs.edit().putString("uri",tree.toString()).putBoolean("dirty",true).commit()
+                if(restore) withContext(Dispatchers.Main.immediate) { onChanged() }
+                if(previous!=null && previous!=tree) release(previous)
+                persist(dao.readRules())
+            }
+        }
+
+    private fun write(tree:Uri,bytes:ByteArray) {
+        val resolver=app.contentResolver
+        val folder=Docs.buildDocumentUriUsingTree(tree,Docs.getTreeDocumentId(tree))
+        val file=find(tree) ?: requireNotNull(Docs.createDocument(resolver,folder,"application/json",name))
+        require(find(tree)==file)
+        requireNotNull(resolver.openOutputStream(file,"wt")).use { it.write(bytes) }
+        requireNotNull(resolver.openInputStream(file)).use { input ->
+            val buffer=ByteArray(bytes.size)
+            java.io.DataInputStream(input).readFully(buffer)
+            require(buffer.contentEquals(bytes) && input.read()==-1)
         }
     }
 
     private fun release(file:Uri) {
-        try { app.contentResolver.releasePersistableUriPermission(file,Intent.FLAG_GRANT_WRITE_URI_PERMISSION) }
+        try { app.contentResolver.releasePersistableUriPermission(file,if(Docs.isTreeUri(file)) flags else Intent.FLAG_GRANT_WRITE_URI_PERMISSION) }
         catch(_:SecurityException) { }
     }
 
@@ -114,7 +146,10 @@ internal class FolderBackup(context:Context, private val dao:ManetDao) {
         }
     }
 
-    private fun status()=if(linked) "JSON 已同步 · 本机和所选文件" else "JSON 已保存 · 应用内"
+    private fun status()=uri?.let {
+        if(Docs.isTreeUri(it)) "已同步 · "+Docs.getTreeDocumentId(it).substringAfter(':').trimEnd('/')+"/"+name
+        else "JSON 已同步 · 本机和所选文件"
+    } ?: "JSON 已保存 · 应用内"
     private fun persist(rules:FolderRules):String {
         prefs.edit().putBoolean("dirty",true).commit()
         val bytes=FolderJson.encode(rules)
@@ -130,9 +165,9 @@ internal class FolderBackup(context:Context, private val dao:ManetDao) {
         } catch(_:Exception) { return "名单已生效，应用内备份失败，请重试" }
         try {
             uri?.let { file ->
-                requireNotNull(app.contentResolver.openOutputStream(file,"wt")).use { it.write(bytes) }
+                if(Docs.isTreeUri(file)) write(file,bytes) else requireNotNull(app.contentResolver.openOutputStream(file,"wt")).use { it.write(bytes) }
             }
-        } catch(_:Exception) { return "名单已生效，外部同步失败，请重试或重新选文件" }
+        } catch(_:Exception) { return "名单已生效，外部同步失败，请重试或重新选目录" }
         prefs.edit().putBoolean("dirty",false).apply()
         return status()
     }

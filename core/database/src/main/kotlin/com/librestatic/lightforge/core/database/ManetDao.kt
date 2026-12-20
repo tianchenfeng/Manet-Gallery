@@ -32,7 +32,8 @@ data class CoFace(val volumeName:String,val mediaStoreId:Long,val clusterId:Stri
 data class MediaRef(val volumeName:String,val mediaStoreId:Long)
 data class ScanCoverage(val total: Long, val scanned: Long)
 data class Shot(val volumeName: String, val mediaStoreId: Long, val mediaType: Int,
-    val generationModified: Long, val timelineSortMillis: Long, val starred: Boolean)
+    val generationModified: Long, val timelineSortMillis: Long, val starred: Boolean,
+    val width:Int=0,val height:Int=0,val relativePath:String?=null)
 data class DirectoryRow(val volumeName: String, val path: String, val total: Long, val blocked: Boolean)
 data class PersonRow(val clusterId: String, val displayName: String?, val total: Long)
 data class FaceRow(val clusterId: String, val faceOrdinal: Int, val displayName: String?)
@@ -162,7 +163,7 @@ interface ManetDao {
     suspend fun scanCoverage(version: String): ScanCoverage
 
     @Query("""SELECT m.volumeName,m.mediaStoreId,m.mediaType,m.generationModified,m.timelineSortMillis,
-        $Star AS starred FROM media_items m LEFT JOIN manet_star s
+        m.width,m.height,m.relativePath,$Star AS starred FROM media_items m LEFT JOIN manet_star s
         ON m.volumeName=s.volumeName AND m.mediaStoreId=s.mediaStoreId
         WHERE $Visible AND (:favorites=0 OR $Star=1)
         AND (:volume IS NULL OR (m.volumeName=:volume AND IFNULL(m.relativePath,'')=:folder))
