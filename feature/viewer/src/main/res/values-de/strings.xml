@@ -1,0 +1,51 @@
+<resources><string name="viewer_favorite">Favorit</string><string name="viewer_unfavorite">Favorit entfernen</string><string name="viewer_share">Teilen</string><string name="viewer_share_private">Ohne Standort teilen</string><string name="viewer_details">Details</string><string name="viewer_edit">Bearbeiten</string><string name="viewer_trash">In Papierkorb</string><string name="viewer_pill_delete">Löschen</string><string name="viewer_pill_restore">Wiederherstellen</string><string name="viewer_unsupported">Format beschädigt oder nicht unterstützt.</string><string name="viewer_play">Wiedergabe</string><string name="viewer_pause">Pause</string><string name="viewer_unmute">Ton einschalten</string><string name="viewer_mute">Stummschalten</string><string name="viewer_enable_loop">Videowiederholung aktivieren</string><string name="viewer_disable_loop">Videowiederholung deaktivieren</string><string name="viewer_photo_description">Fotoanzeige</string><string name="viewer_video_description">Videoanzeige</string><string name="viewer_back">Zurück</string><string name="viewer_more">Weitere Optionen</string><string name="viewer_thumbnail_photo">Foto, %1$s</string><string name="viewer_thumbnail_video">Video, %1$s</string><string name="viewer_video_timeline_position">Video-Zeitleiste, %1$s von %2$s</string><string name="viewer_close_video_timeline">Video-Zeitleiste schließen</string>    <string name="viewer_slow_motion_buffering">KI-Zeitlupe wird vorbereitet…</string>
+    <string name="viewer_slow_motion_preview">KI-Zeitlupenvorschau</string>
+    <string name="viewer_save_slow_motion_clip">Zeitlupenclip speichern</string>
+    <string name="viewer_dismiss_slow_motion_clip">Zeitlupenclip verwerfen</string>
+    <string name="viewer_slow_motion_saved">Zeitlupenclip gespeichert</string>
+    <string name="viewer_slow_motion_save_failed">Zeitlupenclip konnte nicht gespeichert werden</string>
+<string name="viewer_rename">Umbenennen</string><string name="viewer_copy_to">In Ordner kopieren</string><string name="viewer_move_to">In Ordner verschieben</string><string name="viewer_move_to_private">In privates Album verschieben</string><string name="viewer_open_with">Öffnen mit</string><string name="viewer_set_as">Festlegen als</string><string name="viewer_print">Drucken</string><string name="viewer_repair_date">Aufnahmedatum korrigieren</string><string name="viewer_file_name">Dateiname</string><string name="viewer_choose_app">App auswählen</string><string name="viewer_copy_complete">Kopie erstellt</string><string name="viewer_move_copy_complete">Kopie erstellt; Löschen des Originals bestätigen, um den Vorgang abzuschließen</string><string name="viewer_action_unavailable">Diese Aktion ist nicht verfügbar</string><string name="viewer_software_decoder_warning">Hardware-Decodierung ist nicht verfügbar; Software-Decodierung wird verwendet</string>
+    <string name="viewer_text_clip_label">Erkannter Text</string>
+    <string name="viewer_text_copied">Text kopiert</string>
+    <string name="viewer_text_no_app">Keine App kann diese Aktion ausführen</string>
+    <string name="viewer_text_copy">Kopieren</string>
+    <string name="viewer_text_select_all">Alle auswählen</string>
+    <string name="viewer_text_translate">Übersetzen</string>
+    <string name="viewer_text_share">Teilen</string>
+    <string name="viewer_text_open_link">Link öffnen</string>
+    <string name="viewer_text_email">E-Mail</string>
+    <string name="viewer_text_call">Anrufen</string>
+    <string name="viewer_text_map">Karte</string>
+    <string name="viewer_text_search_web">Im Web suchen</string>
+    <string name="viewer_text_none_found">Hier wurde kein Text gefunden</string>
+    <string name="viewer_text_recognizing">Text wird gelesen…</string>
+    <string name="viewer_close_details">Details schließen</string>
+    <string name="viewer_shortcut_hint">%1$s (%2$s)</string>
+    <string name="viewer_show_more_thumbnails">Mehr Miniaturansichten anzeigen</string>
+    <string name="viewer_show_fewer_thumbnails">Weniger Miniaturansichten anzeigen</string>
+    <string name="viewer_trash_confirm_title">Dieses Element in den Papierkorb verschieben?</string>
+    <string name="viewer_delete_confirm_title">Dieses Element endgültig löschen?</string>
+    <string name="viewer_cancel">Abbrechen</string>
+    <string name="viewer_text_read_failed">Der Text in diesem Foto konnte nicht gelesen werden</string>
+    <string name="viewer_unavailable_title">Dieses Element lässt sich nicht öffnen</string>
+    <string name="viewer_unavailable_body">Es wurde möglicherweise verschoben oder gelöscht, oder die App, die es geteilt hat, erlaubt den Zugriff nicht mehr.</string>
+    <string name="viewer_fast_forward_speed">Vorspulen %1$s</string>
+    <string name="viewer_fast_rewind_speed">Zurückspulen %1$s</string>
+    <string name="viewer_seek_back_total">« %1$d s</string>
+    <string name="viewer_seek_forward_total">%1$d s »</string>
+    <plurals name="viewer_seek_back_description">
+        <item quantity="one">%1$d Sekunde zurück</item>
+        <item quantity="other">%1$d Sekunden zurück</item>
+    </plurals>
+    <plurals name="viewer_seek_forward_description">
+        <item quantity="one">%1$d Sekunde vor</item>
+        <item quantity="other">%1$d Sekunden vor</item>
+    </plurals>
+    <string name="viewer_show_on_outer_screen">Auf externem Display zeigen</string>
+    <string name="viewer_face_to_face">Face to Face</string>
+    <string name="viewer_shared_stop">Beenden</string>
+    <string name="viewer_showing_on_outer_screen">Wird auf externem Display gezeigt</string>
+    <string name="viewer_face_to_face_switch_axis">Teilungsrichtung wechseln</string>
+    <string name="viewer_face_to_face_exit">Face to Face beenden</string>
+    <string name="viewer_face_to_face_position">%1$d / %2$d</string>
+</resources>

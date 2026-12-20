@@ -1,0 +1,87 @@
+<resources>
+    <string name="pet_title">Pets</string>
+    <string name="pet_back">Back</string>
+    <string name="pet_explanation">Recognize individual cats and dogs locally. Similarity suggestions require your review. Photos stay on this device.</string>
+    <string name="pet_download">Download models (58 MB)</string>
+    <string name="pet_download_progress">Downloading models: %1$d of %2$d MB</string>
+    <string name="pet_download_queued">Starting download…</string>
+    <string name="pet_download_waiting_network">Paused: waiting for a connection</string>
+    <string name="pet_download_waiting_wifi">Paused: waiting for Wi-Fi</string>
+    <string name="pet_download_waiting_battery">Paused: battery below the analysis minimum</string>
+    <string name="pet_download_cancel">Cancel download</string>
+    <string name="pet_import">Import verified model ZIP</string>
+    <string name="pet_enable">Enable pet recognition</string>
+    <string name="pet_remove">Remove pet recognition data</string>
+    <string name="pet_remove_detail">Remove all pet names, groups, embeddings and undo history. Original photos and people remain unchanged.</string>
+    <string name="pet_confirm">Confirm</string>
+    <string name="pet_cancel">Cancel</string>
+    <string name="pet_analyze">Analyze local photos</string>
+    <string name="pet_cancel_analysis">Cancel analysis</string>
+    <string name="pet_progress">%1$s · %2$s</string>
+    <plurals name="pet_progress_photos">
+        <item quantity="one">%d photo analyzed</item>
+        <item quantity="other">%d photos analyzed</item>
+    </plurals>
+    <plurals name="pet_progress_animals">
+        <item quantity="one">%d animal</item>
+        <item quantity="other">%d animals</item>
+    </plurals>
+    <string name="pet_error">The operation failed or the library changed. Refresh and try again.</string>
+    <string name="pet_groups">Groups</string>
+    <string name="pet_unassigned">Review unassigned</string>
+    <string name="pet_excluded">Excluded</string>
+    <string name="pet_all">All observations</string>
+    <string name="pet_next">Next page</string>
+    <string name="pet_refresh">Refresh / first page</string>
+    <string name="pet_name">Pet name</string>
+    <string name="pet_create">Create group</string>
+    <string name="pet_rename">Rename</string>
+    <string name="pet_merge">Merge selected groups</string>
+    <string name="pet_split">Split selected photos</string>
+    <string name="pet_exclude">Exclude selected</string>
+    <string name="pet_restore">Restore selected</string>
+    <string name="pet_undo">Undo last edit</string>
+    <string name="pet_cat">Cat</string>
+    <string name="pet_dog">Dog</string>
+    <string name="pet_uncertain">Species needs review</string>
+    <string name="pet_set_cat">Confirm selected as cats</string>
+    <string name="pet_set_dog">Confirm selected as dogs</string>
+    <string name="pet_suggest">Find similar groups</string>
+    <string name="pet_accept">Assign to this group</string>
+    <string name="pet_similarity">Similarity %1$.3f · review required</string>
+    <string name="pet_no_items">No items on this page</string>
+    <string name="pet_open_group">Open group</string>
+    <string name="pet_model_ready">Verified local models installed</string>
+    <string name="pet_leave">Leaving cancels the current operation. Completed photo analysis is preserved.</string>
+    <plurals name="pet_skipped">
+        <item quantity="one">%d photo could not be read and was skipped</item>
+        <item quantity="other">%d photos could not be read and were skipped</item>
+    </plurals>
+    <plurals name="pet_selected">
+        <item quantity="one">%1$d selected</item>
+        <item quantity="other">%1$d selected</item>
+    </plurals>
+    <string name="pet_more">More options</string>
+    <string name="pet_analysis_notification_channel">Pet analysis</string>
+    <string name="pet_analysis_notification_title">Analyzing pets on this device</string>
+    <string name="pet_suggestions_title">Possible pets</string>
+    <string name="pet_suggestions_hint">Photos that look like the same animal. Nothing is grouped until you create the group.</string>
+    <string name="pet_suggestion_create">Create group</string>
+    <string name="pet_suggestion_dismiss">Dismiss</string>
+    <string name="pet_suggestion_summary">%1$s · %2$s</string>
+    <plurals name="pet_suggestion_photos">
+        <item quantity="one">%d photo</item>
+        <item quantity="other">%d photos</item>
+    </plurals>
+    <plurals name="pet_progress_of">
+        <item quantity="one">Analyzing… %1$d of %2$d photo</item>
+        <item quantity="other">Analyzing… %1$d of %2$d photos</item>
+    </plurals>
+    <string name="pet_analysis_waiting">Analysis is waiting for power or for the device to cool down</string>
+    <string name="pet_empty_none">No pets detected yet. Analysis continues in the background.</string>
+    <plurals name="pet_empty_unassigned">
+        <item quantity="one">%d photo with a pet is not grouped yet</item>
+        <item quantity="other">%d photos with pets are not grouped yet</item>
+    </plurals>
+    <string name="pet_empty_review">Review</string>
+</resources>

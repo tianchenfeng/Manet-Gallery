@@ -1,0 +1,25 @@
+<resources>
+    <string name="video_duration_description">Video, durata %1$s</string>
+    <string name="video_duration_pending_description">Video, lettura della durata</string>
+    <string name="media_tile_archived">Archiviato</string>
+    <string name="media_tile_favorite_description">Preferito</string>
+    <string name="media_tile_file_type_description">Tipo di file %1$s</string>
+    <string name="media_tile_selected_position">Selezionato, posizione %1$d</string>
+    <string name="gallery_selection_clear">Cancella selezione</string>
+    <string name="gallery_selection_more">Altre opzioni</string>
+    <plurals name="gallery_selection_count">
+        <item quantity="one">%d selezionato</item>
+        <item quantity="many">%d selezionati</item>
+        <item quantity="other">%d selezionati</item>
+    </plurals>
+    <string name="media_tile_action_select">Seleziona</string>
+    <string name="media_tile_action_deselect">Deseleziona</string>
+    <string name="media_tile_action_open">Apri</string>
+    <!-- Media editors -->
+    <string name="editor_slider_reset">Reimposta %1$s</string>
+    <string name="editor_zoom_reset">Reimposta zoom</string>
+    <string name="gallery_load_error_title">Impossibile caricare</string>
+    <string name="gallery_load_error_body">Qualcosa è andato storto durante il caricamento. Verifica che i file siano disponibili e riprova.</string>
+    <string name="gallery_load_error_more">Impossibile caricare altri elementi.</string>
+    <string name="gallery_retry">Riprova</string>
+</resources>

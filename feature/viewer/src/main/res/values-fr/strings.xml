@@ -1,0 +1,53 @@
+<resources><string name="viewer_favorite">Favori</string><string name="viewer_unfavorite">Retirer des favoris</string><string name="viewer_share">Partager</string><string name="viewer_share_private">Partager sans localisation</string><string name="viewer_details">Détails</string><string name="viewer_edit">Modifier</string><string name="viewer_trash">Mettre à la corbeille</string><string name="viewer_pill_delete">Supprimer</string><string name="viewer_pill_restore">Restaurer</string><string name="viewer_unsupported">Format corrompu ou non pris en charge.</string><string name="viewer_play">Lire</string><string name="viewer_pause">Pause</string><string name="viewer_unmute">Activer le son</string><string name="viewer_mute">Couper le son</string><string name="viewer_enable_loop">Activer la lecture en boucle</string><string name="viewer_disable_loop">Désactiver la lecture en boucle</string><string name="viewer_photo_description">Visionneuse photo</string><string name="viewer_video_description">Lecteur vidéo</string><string name="viewer_back">Retour</string><string name="viewer_more">Plus d’options</string><string name="viewer_thumbnail_photo">Photo, %1$s</string><string name="viewer_thumbnail_video">Vidéo, %1$s</string><string name="viewer_video_timeline_position">Chronologie de la vidéo, %1$s sur %2$s</string><string name="viewer_close_video_timeline">Fermer la chronologie de la vidéo</string>    <string name="viewer_slow_motion_buffering">Préparation du ralenti par IA…</string>
+    <string name="viewer_slow_motion_preview">Aperçu du ralenti par IA</string>
+    <string name="viewer_save_slow_motion_clip">Enregistrer le clip au ralenti</string>
+    <string name="viewer_dismiss_slow_motion_clip">Ignorer le clip au ralenti</string>
+    <string name="viewer_slow_motion_saved">Clip au ralenti enregistré</string>
+    <string name="viewer_slow_motion_save_failed">Impossible d’enregistrer le clip au ralenti</string>
+<string name="viewer_rename">Renommer</string><string name="viewer_copy_to">Copier vers un dossier</string><string name="viewer_move_to">Déplacer vers un dossier</string><string name="viewer_move_to_private">Déplacer vers l’album privé</string><string name="viewer_open_with">Ouvrir avec</string><string name="viewer_set_as">Définir comme</string><string name="viewer_print">Imprimer</string><string name="viewer_repair_date">Corriger la date de capture</string><string name="viewer_file_name">Nom du fichier</string><string name="viewer_choose_app">Choisir une application</string><string name="viewer_copy_complete">Copie créée</string><string name="viewer_move_copy_complete">Copie créée ; autorisez la suppression de l’original pour terminer</string><string name="viewer_action_unavailable">Cette action n’est pas disponible</string><string name="viewer_software_decoder_warning">Le décodage matériel est indisponible ; utilisation du décodage logiciel</string>
+    <string name="viewer_text_clip_label">Texte reconnu</string>
+    <string name="viewer_text_copied">Texte copié</string>
+    <string name="viewer_text_no_app">Aucune application ne peut effectuer cette action</string>
+    <string name="viewer_text_copy">Copier</string>
+    <string name="viewer_text_select_all">Tout sélectionner</string>
+    <string name="viewer_text_translate">Traduire</string>
+    <string name="viewer_text_share">Partager</string>
+    <string name="viewer_text_open_link">Ouvrir le lien</string>
+    <string name="viewer_text_email">E-mail</string>
+    <string name="viewer_text_call">Appeler</string>
+    <string name="viewer_text_map">Carte</string>
+    <string name="viewer_text_search_web">Rechercher sur le Web</string>
+    <string name="viewer_text_none_found">Aucun texte trouvé ici</string>
+    <string name="viewer_text_recognizing">Lecture du texte…</string>
+    <string name="viewer_close_details">Fermer les détails</string>
+    <string name="viewer_shortcut_hint">%1$s (%2$s)</string>
+    <string name="viewer_show_more_thumbnails">Afficher plus de miniatures</string>
+    <string name="viewer_show_fewer_thumbnails">Afficher moins de miniatures</string>
+    <string name="viewer_trash_confirm_title">Placer cet élément dans la corbeille ?</string>
+    <string name="viewer_delete_confirm_title">Supprimer définitivement cet élément ?</string>
+    <string name="viewer_cancel">Annuler</string>
+    <string name="viewer_text_read_failed">Impossible de lire le texte de cette photo</string>
+    <string name="viewer_unavailable_title">Impossible d\'ouvrir cet élément</string>
+    <string name="viewer_unavailable_body">Il a peut-être été déplacé ou supprimé, ou l\'app qui l\'a partagé n\'autorise plus l\'accès.</string>
+    <string name="viewer_fast_forward_speed">Avance rapide %1$s</string>
+    <string name="viewer_fast_rewind_speed">Retour rapide %1$s</string>
+    <string name="viewer_seek_back_total">« %1$d s</string>
+    <string name="viewer_seek_forward_total">%1$d s »</string>
+    <plurals name="viewer_seek_back_description">
+        <item quantity="one">Reculer de %1$d seconde</item>
+        <item quantity="many">Reculer de %1$d secondes</item>
+        <item quantity="other">Reculer de %1$d secondes</item>
+    </plurals>
+    <plurals name="viewer_seek_forward_description">
+        <item quantity="one">Avancer de %1$d seconde</item>
+        <item quantity="many">Avancer de %1$d secondes</item>
+        <item quantity="other">Avancer de %1$d secondes</item>
+    </plurals>
+    <string name="viewer_show_on_outer_screen">Afficher sur l’écran externe</string>
+    <string name="viewer_face_to_face">Face à face</string>
+    <string name="viewer_shared_stop">Arrêter</string>
+    <string name="viewer_showing_on_outer_screen">Affichage sur l’écran externe</string>
+    <string name="viewer_face_to_face_switch_axis">Changer le sens de la séparation</string>
+    <string name="viewer_face_to_face_exit">Quitter le face à face</string>
+    <string name="viewer_face_to_face_position">%1$d / %2$d</string>
+</resources>

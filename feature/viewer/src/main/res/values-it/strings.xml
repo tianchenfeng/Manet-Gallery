@@ -1,0 +1,53 @@
+<resources><string name="viewer_favorite">Preferito</string><string name="viewer_unfavorite">Rimuovi preferito</string><string name="viewer_share">Condividi</string><string name="viewer_share_private">Condividi senza posizione</string><string name="viewer_details">Dettagli</string><string name="viewer_edit">Modifica</string><string name="viewer_trash">Sposta nel cestino</string><string name="viewer_pill_delete">Elimina</string><string name="viewer_pill_restore">Ripristina</string><string name="viewer_unsupported">Formato danneggiato o non supportato.</string><string name="viewer_play">Riproduci</string><string name="viewer_pause">Pausa</string><string name="viewer_unmute">Attiva audio</string><string name="viewer_mute">Silenzia</string><string name="viewer_enable_loop">Attiva ripetizione video</string><string name="viewer_disable_loop">Disattiva ripetizione video</string><string name="viewer_photo_description">Visualizzatore foto</string><string name="viewer_video_description">Lettore video</string><string name="viewer_back">Indietro</string><string name="viewer_more">Altre opzioni</string><string name="viewer_thumbnail_photo">Foto, %1$s</string><string name="viewer_thumbnail_video">Video, %1$s</string><string name="viewer_video_timeline_position">Sequenza temporale del video, %1$s di %2$s</string><string name="viewer_close_video_timeline">Chiudi la sequenza temporale del video</string>    <string name="viewer_slow_motion_buffering">Preparazione rallentatore IA…</string>
+    <string name="viewer_slow_motion_preview">Anteprima rallentatore IA</string>
+    <string name="viewer_save_slow_motion_clip">Salva clip rallentato</string>
+    <string name="viewer_dismiss_slow_motion_clip">Ignora clip rallentato</string>
+    <string name="viewer_slow_motion_saved">Clip rallentato salvato</string>
+    <string name="viewer_slow_motion_save_failed">Impossibile salvare il clip rallentato</string>
+<string name="viewer_rename">Rinomina</string><string name="viewer_copy_to">Copia nella cartella</string><string name="viewer_move_to">Sposta nella cartella</string><string name="viewer_move_to_private">Sposta nell’album privato</string><string name="viewer_open_with">Apri con</string><string name="viewer_set_as">Imposta come</string><string name="viewer_print">Stampa</string><string name="viewer_repair_date">Correggi data di acquisizione</string><string name="viewer_file_name">Nome file</string><string name="viewer_choose_app">Scegli un’app</string><string name="viewer_copy_complete">Copia creata</string><string name="viewer_move_copy_complete">Copia creata; autorizza la rimozione dell’originale per terminare</string><string name="viewer_action_unavailable">Questa azione non è disponibile</string><string name="viewer_software_decoder_warning">La decodifica hardware non è disponibile; verrà usata la decodifica software</string>
+    <string name="viewer_text_clip_label">Testo riconosciuto</string>
+    <string name="viewer_text_copied">Testo copiato</string>
+    <string name="viewer_text_no_app">Nessuna app può eseguire questa azione</string>
+    <string name="viewer_text_copy">Copia</string>
+    <string name="viewer_text_select_all">Seleziona tutto</string>
+    <string name="viewer_text_translate">Traduci</string>
+    <string name="viewer_text_share">Condividi</string>
+    <string name="viewer_text_open_link">Apri link</string>
+    <string name="viewer_text_email">Email</string>
+    <string name="viewer_text_call">Chiama</string>
+    <string name="viewer_text_map">Mappa</string>
+    <string name="viewer_text_search_web">Cerca sul web</string>
+    <string name="viewer_text_none_found">Nessun testo trovato qui</string>
+    <string name="viewer_text_recognizing">Lettura del testo…</string>
+    <string name="viewer_close_details">Chiudi dettagli</string>
+    <string name="viewer_shortcut_hint">%1$s (%2$s)</string>
+    <string name="viewer_show_more_thumbnails">Mostra più miniature</string>
+    <string name="viewer_show_fewer_thumbnails">Mostra meno miniature</string>
+    <string name="viewer_trash_confirm_title">Spostare questo elemento nel cestino?</string>
+    <string name="viewer_delete_confirm_title">Eliminare definitivamente questo elemento?</string>
+    <string name="viewer_cancel">Annulla</string>
+    <string name="viewer_text_read_failed">Impossibile leggere il testo di questa foto</string>
+    <string name="viewer_unavailable_title">Impossibile aprire questo elemento</string>
+    <string name="viewer_unavailable_body">Potrebbe essere stato spostato o eliminato, oppure l\'app che lo ha condiviso non consente più l\'accesso.</string>
+    <string name="viewer_fast_forward_speed">Avanti veloce %1$s</string>
+    <string name="viewer_fast_rewind_speed">Indietro veloce %1$s</string>
+    <string name="viewer_seek_back_total">« %1$d s</string>
+    <string name="viewer_seek_forward_total">%1$d s »</string>
+    <plurals name="viewer_seek_back_description">
+        <item quantity="one">Indietro di %1$d secondo</item>
+        <item quantity="many">Indietro di %1$d secondi</item>
+        <item quantity="other">Indietro di %1$d secondi</item>
+    </plurals>
+    <plurals name="viewer_seek_forward_description">
+        <item quantity="one">Avanti di %1$d secondo</item>
+        <item quantity="many">Avanti di %1$d secondi</item>
+        <item quantity="other">Avanti di %1$d secondi</item>
+    </plurals>
+    <string name="viewer_show_on_outer_screen">Mostra sullo schermo esterno</string>
+    <string name="viewer_face_to_face">Faccia a faccia</string>
+    <string name="viewer_shared_stop">Interrompi</string>
+    <string name="viewer_showing_on_outer_screen">Visualizzazione sullo schermo esterno</string>
+    <string name="viewer_face_to_face_switch_axis">Cambia direzione della divisione</string>
+    <string name="viewer_face_to_face_exit">Esci da faccia a faccia</string>
+    <string name="viewer_face_to_face_position">%1$d / %2$d</string>
+</resources>

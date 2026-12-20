@@ -1,0 +1,40 @@
+<resources>
+    <string name="documents_title">Documentos</string>
+    <string name="documents_hint">Revisa fotos con texto detectado en este dispositivo. Elige sus categorías; los originales quedan en su lugar.</string>
+    <string name="documents_all">Todos</string>
+    <string name="documents_suggested">Por revisar</string>
+    <string name="documents_receipts">Recibos</string>
+    <string name="documents_tickets">Entradas</string>
+    <string name="documents_notes">Notas</string>
+    <string name="documents_other">Otros documentos</string>
+    <string name="documents_excluded">Excluidos</string>
+    <string name="documents_search">Buscar nombres o texto reconocido</string>
+    <string name="documents_prepare_pdf">Preparar PDF (%1$d)</string>
+    <string name="documents_studio">Abrir PDF Studio</string>
+    <string name="documents_clear_selection">Limpiar selección</string>
+    <string name="documents_selection_hint">Selecciona hasta 24 fotos en orden de página. Para agregar fotos, selecciónalas en Fotos y elige Documentos.</string>
+    <string name="documents_empty">No hay documentos coincidentes. Clasifica fotos manualmente o revisa resultados del análisis de texto local opcional.</string>
+    <string name="documents_empty_body">Clasifica fotos manualmente o revisa resultados del análisis de texto local opcional.</string>
+    <string name="documents_empty_title">Aún no hay documentos</string>
+    <string name="documents_back">Volver</string>
+    <string name="documents_retry">Reintentar</string>
+    <string name="documents_error">El documento cambió o no está disponible. Actualiza y reintenta.</string>
+    <string name="documents_changed">Archivo actualizado</string>
+    <string name="documents_undo">Deshacer</string>
+    <string name="documents_copied">Texto copiado</string>
+    <string name="documents_untitled">Foto sin título</string>
+    <string name="documents_archived">Archivado</string>
+    <string name="documents_unavailable">Cargando documento. Si se quitó el acceso, vuelve a la lista.</string>
+    <string name="documents_category">Categoría</string>
+    <string name="documents_text">Texto reconocido · hasta 20.000 caracteres</string>
+    <string name="documents_no_text">No hay texto local actualizado. Puedes clasificar y crear PDF igualmente.</string>
+    <string name="documents_copy">Copiar texto</string>
+    <string name="documents_archive">Archivar foto</string>
+    <string name="documents_unarchive">Desarchivar foto</string>
+    <string name="documents_exclude">Excluir de Documentos</string>
+    <string name="documents_reset">Restablecer mi clasificación</string>
+    <string name="documents_photo">Foto</string>
+    <string name="documents_organize">Agregar a Documentos</string>
+    <plurals name="documents_collection_count"><item quantity="one">%1$d foto · categorías y texto locales</item><item quantity="many">%1$d fotos · categorías y texto locales</item><item quantity="other">%1$d fotos · categorías y texto locales</item></plurals>
+    <string name="documents_more_actions">Más opciones</string>
+</resources>

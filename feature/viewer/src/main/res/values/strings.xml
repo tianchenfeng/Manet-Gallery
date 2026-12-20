@@ -1,0 +1,51 @@
+<resources><string name="viewer_favorite">Favorite</string><string name="viewer_unfavorite">Unfavorite</string><string name="viewer_share">Share</string><string name="viewer_share_private">Share without location</string><string name="viewer_details">Details</string><string name="viewer_edit">Edit</string><string name="viewer_trash">Move to trash</string><string name="viewer_pill_delete">Delete</string><string name="viewer_pill_restore">Restore</string><string name="viewer_unsupported">This format is corrupt or unsupported.</string><string name="viewer_play">Play</string><string name="viewer_pause">Pause</string><string name="viewer_unmute">Unmute</string><string name="viewer_mute">Mute</string><string name="viewer_enable_loop">Enable video loop</string><string name="viewer_disable_loop">Disable video loop</string><string name="viewer_photo_description">Photo viewer</string><string name="viewer_video_description">Video viewer</string><string name="viewer_back">Back</string><string name="viewer_more">More options</string><string name="viewer_thumbnail_photo">Photo, %1$s</string><string name="viewer_thumbnail_video">Video, %1$s</string><string name="viewer_video_timeline_position">Video timeline, %1$s of %2$s</string><string name="viewer_close_video_timeline">Close video timeline</string>    <string name="viewer_slow_motion_buffering">Preparing AI slow motion…</string>
+    <string name="viewer_slow_motion_preview">AI slow-motion preview</string>
+    <string name="viewer_save_slow_motion_clip">Save slow-mo clip</string>
+    <string name="viewer_dismiss_slow_motion_clip">Dismiss slow-mo clip</string>
+    <string name="viewer_slow_motion_saved">Slow-motion clip saved</string>
+    <string name="viewer_slow_motion_save_failed">Could not save the slow-motion clip</string>
+<string name="viewer_rename">Rename</string><string name="viewer_copy_to">Copy to folder</string><string name="viewer_move_to">Move to folder</string><string name="viewer_move_to_private">Move to private album</string><string name="viewer_open_with">Open with</string><string name="viewer_set_as">Set as</string><string name="viewer_print">Print</string><string name="viewer_repair_date">Repair capture date</string><string name="viewer_file_name">File name</string><string name="viewer_choose_app">Choose an app</string><string name="viewer_copy_complete">Copy created</string><string name="viewer_move_copy_complete">Copy created; approve removal of the original to finish moving</string><string name="viewer_action_unavailable">This action is unavailable</string><string name="viewer_software_decoder_warning">Hardware decoding is unavailable; using a software decoder</string>
+    <string name="viewer_text_clip_label">Recognized text</string>
+    <string name="viewer_text_copied">Text copied</string>
+    <string name="viewer_text_no_app">No app can handle this</string>
+    <string name="viewer_text_copy">Copy</string>
+    <string name="viewer_text_select_all">Select all</string>
+    <string name="viewer_text_translate">Translate</string>
+    <string name="viewer_text_share">Share</string>
+    <string name="viewer_text_open_link">Open link</string>
+    <string name="viewer_text_email">Email</string>
+    <string name="viewer_text_call">Call</string>
+    <string name="viewer_text_map">Map</string>
+    <string name="viewer_text_search_web">Search web</string>
+    <string name="viewer_text_none_found">No text found here</string>
+    <string name="viewer_text_recognizing">Reading text…</string>
+    <string name="viewer_close_details">Close details</string>
+    <string name="viewer_shortcut_hint">%1$s (%2$s)</string>
+    <string name="viewer_show_more_thumbnails">Show more thumbnails</string>
+    <string name="viewer_show_fewer_thumbnails">Show fewer thumbnails</string>
+    <string name="viewer_trash_confirm_title">Move this item to the trash?</string>
+    <string name="viewer_delete_confirm_title">Delete this item permanently?</string>
+    <string name="viewer_cancel">Cancel</string>
+    <string name="viewer_text_read_failed">Couldn’t read the text in this photo</string>
+    <string name="viewer_unavailable_title">Can\'t open this item</string>
+    <string name="viewer_unavailable_body">It may have been moved or deleted, or the app that shared it no longer allows access.</string>
+    <string name="viewer_fast_forward_speed">Fast forward %1$s</string>
+    <string name="viewer_fast_rewind_speed">Rewind %1$s</string>
+    <string name="viewer_seek_back_total">« %1$d s</string>
+    <string name="viewer_seek_forward_total">%1$d s »</string>
+    <plurals name="viewer_seek_back_description">
+        <item quantity="one">Back %1$d second</item>
+        <item quantity="other">Back %1$d seconds</item>
+    </plurals>
+    <plurals name="viewer_seek_forward_description">
+        <item quantity="one">Forward %1$d second</item>
+        <item quantity="other">Forward %1$d seconds</item>
+    </plurals>
+    <string name="viewer_show_on_outer_screen">Show on outer screen</string>
+    <string name="viewer_face_to_face">Face to face</string>
+    <string name="viewer_shared_stop">Stop</string>
+    <string name="viewer_showing_on_outer_screen">Showing on outer screen</string>
+    <string name="viewer_face_to_face_switch_axis">Switch split direction</string>
+    <string name="viewer_face_to_face_exit">Exit face to face</string>
+    <string name="viewer_face_to_face_position">%1$d / %2$d</string>
+</resources>

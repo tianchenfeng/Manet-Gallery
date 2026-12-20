@@ -1,0 +1,101 @@
+<resources>
+    <string name="photos_title">Fotos</string><string name="library_local">Somente local</string>
+    <string name="empty_library_title">Ainda não há fotos</string><string name="empty_library_body">As fotos e vídeos salvos neste dispositivo aparecerão aqui.</string>
+    <string name="limited_access_label">Acesso limitado</string>
+    <string name="limited_access_body">Apenas as fotos e os vídeos selecionados estão visíveis.</string>
+    <string name="manage_access_action">Gerenciar</string>
+    <string name="library_error_title">Biblioteca indisponível</string>
+    <string name="library_error_body">Seus arquivos estão seguros. Tente abrir a galeria novamente.</string>
+    <string name="library_loading_title">Preparando sua biblioteca</string>
+    <string name="library_loading_body">Os itens já indexados continuam disponíveis durante a indexação local.</string>
+    <string name="permission_title">Permitir acesso a fotos e vídeos</string>
+    <string name="permission_body">Permita o acesso às suas fotos e vídeos. Você pode alterar isso depois nas configurações do sistema.</string>
+    <string name="grant_access_action">Escolher acesso</string>
+    <string name="photo_thumbnail_description">Foto</string>
+    <string name="video_thumbnail_description">Vídeo</string>
+<string name="open_settings">Abrir configurações</string><string name="change_grid_density">Alterar densidade da grade</string><string name="photos_create">Criar</string><string name="photos_updates">Atualizações</string>    <string name="library_ready_detail">Todas as suas fotos e vídeos estão indexados</string><string name="library_ready_dismiss">Entendi</string>    <string name="library_ready_status">Biblioteca pronta</string>
+    <string name="scrubber_handle_description">Controle da linha do tempo</string>
+    <string name="scrubber_today">Hoje</string>
+    <string name="scrubber_yesterday">Ontem</string>
+    <string name="library_background_search">Atualizando a busca em segundo plano…</string>
+    <string name="library_background_moments">Criando momentos em segundo plano…</string>
+    <string name="library_background_media_details">Lendo detalhes de vídeos e imagens…</string>
+    <string name="library_background_faces">Detectando rostos em segundo plano…</string>
+    <string name="library_background_people">Agrupando pessoas em segundo plano…</string>
+    <string name="library_background_pets">Reconhecendo animais em segundo plano…</string>
+    <string name="library_background_pet_identity">Reconhecendo animais individuais em segundo plano…</string>
+    <string name="library_task_faces">Detecção de rostos</string>
+    <string name="library_task_people">Agrupamento de pessoas</string>
+    <string name="library_task_pets">Reconhecimento de animais</string>
+    <string name="library_task_pet_identity">Animais individuais</string>
+    <string name="library_paused_battery">%1$s em pausa para economizar bateria</string>
+    <string name="library_paused_heat">%1$s em pausa até o dispositivo esfriar</string>
+    <string name="library_wait_battery_short">Em pausa para economizar bateria</string>
+    <string name="library_wait_heat_short">Em pausa · aparelho quente</string>
+    <string name="photos_more_options">Mais opções</string>
+    <string name="photos_menu_settings">Configurações</string>
+    <string name="photos_menu_device_folders">No dispositivo</string>
+    <string name="photos_filter_all">Tudo</string>
+    <string name="photos_filter_photos">Fotos</string>
+    <string name="photos_filter_videos">Vídeos</string>
+    <string name="photos_filter_animated">Animadas</string>
+    <string name="photos_filter_raw">RAW</string>
+    <string name="photos_sort_current">Ordem: %1$s</string>
+    <string name="photos_sort_newest">Mais recentes</string>
+    <string name="photos_sort_oldest">Mais antigas</string>
+    <string name="photos_sort_modified">Modificadas recentemente</string>
+    <string name="photos_sort_name">Nome</string>
+    <string name="photos_sort_largest">Maiores</string>
+    <string name="photos_filter_empty_title">Nada corresponde a este filtro</string>
+    <string name="photos_filter_empty_body">Tente outro filtro ou mostre tudo.</string>
+    <string name="photos_filter_empty_action">Mostrar tudo</string>
+    <string name="timeline_select_group">Selecionar tudo de %1$s</string>
+    <string name="timeline_deselect_group">Desmarcar tudo de %1$s</string>
+    <string name="timeline_menu_select_all">Selecionar tudo</string>
+    <plurals name="library_summary">
+        <item quantity="one">%d item neste dispositivo</item>
+        <item quantity="many">%d itens neste dispositivo</item>
+        <item quantity="other">%d itens neste dispositivo</item>
+    </plurals>
+    <plurals name="timeline_group_count">
+        <item quantity="one">%d item</item>
+        <item quantity="many">%d itens</item>
+        <item quantity="other">%d itens</item>
+    </plurals>
+    <string name="scrubber_pick_date">Ir para uma data, %1$s</string>
+    <string name="date_picker_title">Ir para uma data</string>
+    <string name="date_picker_today">Hoje</string>
+    <string name="date_picker_no_media">%1$s, sem itens</string>
+    <plurals name="date_picker_day_description">
+        <item quantity="one">%1$s, %2$d item</item>
+        <item quantity="many">%1$s, %2$d itens</item>
+        <item quantity="other">%1$s, %2$d itens</item>
+    </plurals>
+    <string name="photos_menu_group">Agrupar por</string>
+    <string name="photos_menu_show_hidden">Mostrar itens ocultos por agora</string>
+    <string name="photos_menu_checked">Selecionado</string>
+    <string name="photos_group_day">Dia</string>
+    <string name="photos_group_month">Mês</string>
+    <string name="photos_group_year">Ano</string>
+    <string name="photos_group_none">Sem agrupamento</string>
+    <string name="timeline_hidden_item">Item oculto</string>
+    <string name="library_up_to_date">Biblioteca atualizada</string>
+    <plurals name="library_up_to_date_items">
+        <item quantity="one">Biblioteca atualizada · %1$s item</item>
+        <item quantity="many">Biblioteca atualizada · %1$s itens</item>
+        <item quantity="other">Biblioteca atualizada · %1$s itens</item>
+    </plurals>
+    <string name="library_progress_of">%1$s de %2$s</string>
+    <string name="library_detail_join">%1$s · %2$s</string>
+    <string name="library_eta_under_minute">&lt; 1 min</string>
+    <plurals name="library_eta_minutes">
+        <item quantity="one">cerca de %1$d min</item>
+        <item quantity="many">cerca de %1$d min</item>
+        <item quantity="other">cerca de %1$d min</item>
+    </plurals>
+    <plurals name="library_eta_hours">
+        <item quantity="one">cerca de %1$d h</item>
+        <item quantity="many">cerca de %1$d h</item>
+        <item quantity="other">cerca de %1$d h</item>
+    </plurals>
+</resources>
