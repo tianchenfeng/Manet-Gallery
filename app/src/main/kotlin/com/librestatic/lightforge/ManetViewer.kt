@@ -14,6 +14,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.FastOutSlowInEasing
+import kotlin.math.abs
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.*
@@ -109,15 +113,18 @@ internal fun ManetViewer(shots: List<Shot>,start: Int,options: PlayOptions?,db: 
     var controls by remember { mutableStateOf(true) }
     var info by remember {mutableStateOf(false)}
     var forward by remember {mutableStateOf(true)}
-    val playing=foreground && !paused && !info
-    fun move(next: Boolean) {
-        if(if(next) queue.advance() else queue.back()) {forward=next;epoch++}
+    var fromSwipe by remember {mutableStateOf(false)}
+    var dragging by remember {mutableStateOf(false)}
+    val active=foreground && !paused && !info
+    val playing=active && !dragging
+    fun move(next: Boolean,swiped:Boolean=false) {
+        if(if(next) queue.advance() else queue.back()) {forward=next;fromSwipe=swiped;epoch++}
         else if(next && options!=null) close()
     }
     BackHandler(onBack=close)
-    DisposableEffect(playing,horizontal) {
+    DisposableEffect(active,horizontal) {
         val previous=view.keepScreenOn
-        view.keepScreenOn=playing
+        view.keepScreenOn=active
         val bars=window.insetsController
         val old=bars?.systemBarsBehavior
         bars?.systemBarsBehavior=WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
@@ -128,53 +135,127 @@ internal fun ManetViewer(shots: List<Shot>,start: Int,options: PlayOptions?,db: 
             if(old!=null) bars?.systemBarsBehavior=old
         }
     }
-    key(epoch) {
-        val shot=shots[queue.index]
-        val video=shot.mediaType==3
-        val uri=ContentUris.withAppendedId(if(video) MediaStore.Video.Media.getContentUri(shot.volumeName)
-            else MediaStore.Images.Media.getContentUri(shot.volumeName),shot.mediaStoreId)
-        var ready by remember { mutableStateOf(false) }
-        var failed by remember { mutableStateOf(false) }
-        var remaining by remember { mutableLongStateOf((options?.seconds ?: 0)*1000L) }
-        LaunchedEffect(playing,ready,failed) {
-            if(options==null || !playing) return@LaunchedEffect
-            if(failed) { delay(900); move(true); return@LaunchedEffect }
-            if(!ready) { delay(15000); failed=true; return@LaunchedEffect }
-            val t=SystemClock.elapsedRealtime()
-            try { delay(remaining); move(true) }
-            finally { remaining=(remaining-(SystemClock.elapsedRealtime()-t)).coerceAtLeast(0) }
+    // Keep the neighbouring previews alive across a page commit, until full decode/first frame.
+    val currentIndex=remember(epoch){queue.index}
+    val previous=remember(epoch){queue.neighbor(false)}
+    val following=remember(epoch){queue.neighbor(true)}
+    val previews=remember {mutableStateMapOf<Int,android.graphics.Bitmap>()}
+    for(index in listOfNotNull(currentIndex,previous,following).distinct()) key(index) {
+        DisposableEffect(index){ onDispose {previews.remove(index)} }
+        LaunchedEffect(index) {
+            val item=shots[index]
+            val base=if(item.mediaType==3) MediaStore.Video.Media.getContentUri(item.volumeName)
+                else MediaStore.Images.Media.getContentUri(item.volumeName)
+            val signal=android.os.CancellationSignal()
+            try {
+                previews[index]=withContext(Dispatchers.IO) {
+                    context.contentResolver.loadThumbnail(ContentUris.withAppendedId(base,item.mediaStoreId),
+                        android.util.Size(1080,1440),signal)
+                }
+            } catch(e:CancellationException){throw e} catch(_:Exception) { /* Full decode can still succeed. */ }
+            finally {signal.cancel()}
         }
-        LaunchedEffect(controls,playing,epoch) {
-            if(controls && playing && options!=null) { delay(2500); controls=false }
-        }
-        val motion=remember {
-            val pref=context.getSharedPreferences("manet",0)
-            val mode=if(options==null) pref.getInt("browseMotion",0) else pref.getInt("slideMotion",3)
-            if(mode==2) listOf(0,3,4,5,6,7,8,9).random() else mode
-        }
-        val progress=remember {Animatable(if(epoch==0 || motion==1) 1f else 0f)}
-        LaunchedEffect(ready){if(ready && progress.value<1f) progress.animateTo(1f,tween(if(options==null) 230 else 380))}
-        val motionLayer=Modifier.graphicsLayer {
-            val left=1f-progress.value
-            when(motion) {
-                0 -> translationX=size.width*left*(if(forward) 1f else -1f)
-                3 -> alpha=progress.value
-                4,5 -> {alpha=progress.value;scaleX=1f-.16f*left;scaleY=scaleX;if(motion==5) rotationZ=left*16f}
-                6,7 -> translationX=size.width*left*(if(motion==6) -1f else 1f)
-                8,9 -> translationY=size.height*left*(if(motion==8) -1f else 1f)
+    }
+    val scope=rememberCoroutineScope()
+    var offset by remember {mutableFloatStateOf(0f)}
+    var settling by remember {mutableStateOf<Job?>(null)}
+    DisposableEffect(horizontal){onDispose {settling?.cancel();offset=0f;dragging=false}}
+    Box(Modifier.fillMaxSize().background(Color.Black).clickable { controls=!controls }
+        .pointerInput(horizontal) {
+            var y=0f
+            var x=0f
+            var axis=0
+            val tracker=VelocityTracker()
+            fun settle(velocity:Float,cancelled:Boolean=false) {
+                val width=size.width.toFloat()
+                val next=offset<0
+                val available=queue.neighbor(next)!=null
+                val commit=!cancelled && available && finishPageDrag(offset,velocity,width,density)
+                // Commit at release. The next drag can interrupt the settling animation
+                // without cancelling a page turn or losing the next pointer stream.
+                if(commit) {
+                    offset+=if(next) width else -width
+                    move(next,true)
+                }
+                settling=scope.launch {
+                    animate(offset,0f,animationSpec=tween(if(commit) 185 else 155,easing=FastOutSlowInEasing)) { value,_ ->
+                        offset=value
+                    }
+                    dragging=false
+                }
             }
-        }
-        Box(Modifier.fillMaxSize().background(Color.Black).clickable { controls=!controls }
-            .pointerInput(epoch) {
-                var x=0f;var y=0f
-                detectDragGestures(onDragStart={x=0f;y=0f},onDragEnd={
-                    if(kotlin.math.abs(y)>kotlin.math.abs(x)) {
-                        if(y < -54.dp.toPx()) {controls=true;info=true}
-                        else if(y>90.dp.toPx()) close()
-                    } else if(kotlin.math.abs(x)>48.dp.toPx()) move(x<0)
-                }) { _,delta -> x+=delta.x;y+=delta.y }
-            },contentAlignment=Alignment.Center) {
+            detectDragGestures(onDragStart={
+                settling?.cancel()
+                tracker.resetTracking()
+                offset=0f;x=0f;y=0f;axis=0
+                dragging=true
+            },onDragCancel={settle(0f,true)},onDragEnd={
+                if(axis==1) settle(tracker.calculateVelocity().x)
+                else {
+                    dragging=false
+                    if(y < -54.dp.toPx()) {controls=true;info=true}
+                    else if(y>90.dp.toPx()) close()
+                }
+            }) { change,delta ->
+                tracker.addPosition(change.uptimeMillis,change.position)
+                x+=delta.x;y+=delta.y
+                if(axis==0 && abs(x)+abs(y)>0f) axis=if(abs(x)>=abs(y)) 1 else 2
+                if(axis==1) {
+                    val width=size.width.toFloat()
+                    val edge=queue.neighbor(x<0)==null
+                    offset=if(edge) x*.22f/(1f+abs(x)/width) else x.coerceIn(-width,width)
+                }
+            }
+        },contentAlignment=Alignment.Center) {
+        key(epoch) {
+            val shot=shots[currentIndex]
+            val video=shot.mediaType==3
+            val uri=ContentUris.withAppendedId(if(video) MediaStore.Video.Media.getContentUri(shot.volumeName)
+                else MediaStore.Images.Media.getContentUri(shot.volumeName),shot.mediaStoreId)
+            var ready by remember { mutableStateOf(false) }
+            var failed by remember { mutableStateOf(false) }
+            var remaining by remember { mutableLongStateOf((options?.seconds ?: 0)*1000L) }
+            LaunchedEffect(playing,ready,failed) {
+                if(options==null || !playing) return@LaunchedEffect
+                if(failed) { delay(900); move(true); return@LaunchedEffect }
+                if(!ready) { delay(15000); failed=true; return@LaunchedEffect }
+                val t=SystemClock.elapsedRealtime()
+                try { delay(remaining); move(true) }
+                finally { remaining=(remaining-(SystemClock.elapsedRealtime()-t)).coerceAtLeast(0) }
+            }
+            LaunchedEffect(controls,playing,epoch) {
+                if(controls && playing && options!=null) { delay(2500); controls=false }
+            }
+            val motion=remember {
+                val pref=context.getSharedPreferences("manet",0)
+                val mode=if(options==null) pref.getInt("browseMotion",0) else pref.getInt("slideMotion",3)
+                if(mode==2) listOf(0,3,4,5,6,7,8,9).random() else mode
+            }
+            val progress=remember {Animatable(if(epoch==0 || fromSwipe || motion==1) 1f else 0f)}
+            LaunchedEffect(ready){if(ready && progress.value<1f) progress.animateTo(1f,tween(if(options==null) 230 else 380))}
+            val motionLayer=Modifier.graphicsLayer {
+                val left=1f-progress.value
+                when(motion) {
+                    0 -> translationX=size.width*left*(if(forward) 1f else -1f)
+                    3 -> alpha=progress.value
+                    4,5 -> {alpha=progress.value;scaleX=1f-.16f*left;scaleY=scaleX;if(motion==5) rotationZ=left*16f}
+                    6,7 -> translationX=size.width*left*(if(motion==6) -1f else 1f)
+                    8,9 -> translationY=size.height*left*(if(motion==8) -1f else 1f)
+                }
+            }
             if(info) MediaInfo(shot,db){info=false}
+            for(side in listOf(-1,1)) {
+                val index=(if(side<0) previous else following) ?: continue
+                previews[index]?.let { thumb ->
+                    Image(thumb.asImageBitmap(),null,Modifier.fillMaxSize().graphicsLayer {
+                        translationX=side*size.width+offset
+                    })
+                }
+            }
+            Box(Modifier.fillMaxSize().graphicsLayer {translationX=offset},contentAlignment=Alignment.Center) {
+            if(!ready && !failed && fromSwipe) previews[currentIndex]?.let {
+                Image(it.asImageBitmap(),null,Modifier.fillMaxSize())
+            }
             if(video) {
                 var aspect by remember { mutableFloatStateOf(1f) }
                 val player=remember { ExoPlayer.Builder(context).build() }
@@ -210,6 +291,7 @@ internal fun ManetViewer(shots: List<Shot>,start: Int,options: PlayOptions?,db: 
                 image?.let { Image(it.asImageBitmap(),null,Modifier.fillMaxSize().then(motionLayer)) }
             }
             if(failed) Text("此媒体无法读取",color=Color.White)
+            }
             if(controls || paused) {
                 Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Color.Black.copy(alpha=.72f))
                     .navigationBarsPadding().padding(8.dp),horizontalAlignment=Alignment.CenterHorizontally) {

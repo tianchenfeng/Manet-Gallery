@@ -14,17 +14,25 @@ internal class ManetQueue(
     private var prior: IntArray? = null
     private var future: IntArray? = null
     val index get() = order[position]
-    fun advance(): Boolean {
-        if (position < size - 1) { position++; return true }
-        if (!repeat) return false
-        prior = order
-        order = future ?: round().also {
-            if (shuffle && size > 1 && it[0] == index) {
-                val other = random.nextInt(1, size)
-                it[0] = it[other]
-                it[other] = index
+    // Prepare a wrap once so cancelling or reversing a drag never reshuffles the preview.
+    fun neighbor(next:Boolean):Int? {
+        if(!next) return if(position>0) order[position-1] else prior?.last()
+        if(position<size-1) return order[position+1]
+        if(!repeat) return null
+        if(future==null) future=round().also {
+            if(shuffle && size>1 && it[0]==index) {
+                val other=random.nextInt(1,size)
+                it[0]=it[other]
+                it[other]=index
             }
         }
+        return future!!.first()
+    }
+    fun advance(): Boolean {
+        if (position < size - 1) { position++; return true }
+        neighbor(true) ?: return false
+        prior = order
+        order = requireNotNull(future)
         future = null
         position = 0
         return true
@@ -38,4 +46,12 @@ internal class ManetQueue(
         position = size - 1
         return true
     }
+}
+
+internal fun finishPageDrag(offset:Float,velocity:Float,width:Float,density:Float):Boolean {
+    if(width<=0f || offset==0f) return false
+    val speed=velocity*kotlin.math.sign(offset)
+    if(speed < -650f*density) return false
+    val distance=kotlin.math.abs(offset)
+    return distance>=width*.28f || (distance>=12f*density && speed>=650f*density)
 }
