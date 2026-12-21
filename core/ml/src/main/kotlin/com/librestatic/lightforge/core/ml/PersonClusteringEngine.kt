@@ -108,15 +108,16 @@ class PersonClusteringMlEngine(
                 val centroidScore = CompactFaceEmbedding.cosine(embedding.quantizedVector, cluster.centroidVector)
                 if (centroidScore >= MinimumCosine) {
                     val boundary = dao.boundaryEmbeddings(cluster.clusterId, BoundarySamples)
-                    val minimum = boundary.minOfOrNull {
-                        CompactFaceEmbedding.cosine(embedding.quantizedVector, it.quantizedVector)
-                    } ?: centroidScore
-                    if (minimum >= MinimumCosine) scored += cluster to minOf(centroidScore, minimum)
+                    val samples=boundary.map {
+                        CompactFaceEmbedding.cosine(embedding.quantizedVector,it.quantizedVector)
+                    }
+                    matchEvidence(centroidScore,samples)?.let { scored += cluster to it }
                 }
             }
             val ordered=scored.sortedByDescending { it.second }
-            if(retry && ordered.size>1 && ordered[0].second-ordered[1].second<.035f) return
-            ordered.firstOrNull()
+            val ambiguous=ordered.size>1 && ordered[0].second-ordered[1].second<.035f
+            if(retry && ambiguous) return
+            if(ambiguous) null else ordered.firstOrNull()
         }
         val now = nowMillis()
         if (retry && selected==null) return
@@ -275,7 +276,9 @@ class PersonCorrectionRepository(
     }
 
     suspend fun rejectAll(faces:List<FaceIdentityKey>,source:String) = database.withTransaction {
-        faces.forEach { reject(it,source) }
+        require(faces.isNotEmpty())
+        faces.forEach { detachRejected(it,source) }
+        finishReject(source)
     }
 
     suspend fun different(first:String,second:String) = database.withTransaction {
@@ -288,12 +291,20 @@ class PersonCorrectionRepository(
     }
 
     suspend fun reject(face:FaceIdentityKey,source:String) = database.withTransaction {
+        detachRejected(face,source)
+        finishReject(source)
+    }
+
+    private suspend fun detachRejected(face:FaceIdentityKey,source:String) {
         val dao2=database.manet()
         val (v,id,n)=face
         check(dao2.detach(v,id,n,source)==1)
         dao2.clearPin(v,id,n)
         dao2.clearLinks(v,id,n)
         dao2.reject(com.librestatic.lightforge.core.database.FaceRejection(v,id,n,source))
+    }
+
+    private suspend fun finishReject(source:String) {
         if(dao.clusterMembershipCount(source)>0) rebuildCluster(source)
         else if(dao.cluster(source)?.isUserEdited==false) dao.deleteCluster(source)
         else {

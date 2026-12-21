@@ -141,7 +141,7 @@ internal fun Albums(dao:ManetDao,video:Boolean,loader:ThumbnailLoader?,people:Li
     HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant.copy(alpha=.45f))
 }
 
-@Composable internal fun GallerySettings(vm:GalleryViewModel,video:Boolean,setVideo:()->Unit,go:(Int)->Unit,request:()->Unit,
+@Composable internal fun GallerySettings(vm:GalleryViewModel,folded:Boolean,fold:()->Unit,video:Boolean,setVideo:()->Unit,go:(Int)->Unit,request:()->Unit,
     schedule:()->Unit,columns:Int,cycle:()->Unit,grouped:Boolean,group:()->Unit,reverse:Boolean,sort:()->Unit) {
     val context=LocalContext.current
     val prefs=remember { context.getSharedPreferences("manet",0) }
@@ -173,6 +173,8 @@ internal fun Albums(dao:ManetDao,video:Boolean,loader:ThumbnailLoader?,people:Li
         Option("媒体访问权限","选择允许相册访问的照片和视频",click=request)
         Option("显示视频","同时影响相册、人物、搜索和幻灯片",video,setVideo)
         GroupTitle("显示")
+        Option("折叠同名文件","照片和人物页按完整文件名保留第一项。同名不同图也会折叠，文件夹可查看全部。",folded,fold)
+        MotionOption("浏览图片动画","browseMotion",0)
         Option("缩略图列数","$columns 列",click=cycle)
         Option("按日期分组",toggle=grouped,click=group)
         Option("时间排序",if(reverse) "最早优先" else "最新优先",click=sort)
@@ -180,6 +182,7 @@ internal fun Albums(dao:ManetDao,video:Boolean,loader:ThumbnailLoader?,people:Li
         Option("本地人物分析","扫描进度、暂停与恢复、相似人物"){go(2)}
         Option("待归类人脸","设置自动重试日期和时间",click=schedule)
         GroupTitle("幻灯片")
+        MotionOption("幻灯片播放动画","slideMotion",3)
         Option("单项播放时长",seconds.toString()+" 秒 · 短视频自动循环补足时长"){input=seconds.toString()}
         listOf("shuffle" to "随机洗牌","loop" to "循环播放","mute" to "视频静音").forEach { (key,label) ->
             var checked by remember {mutableStateOf(prefs.getBoolean(key,key!="shuffle"))}

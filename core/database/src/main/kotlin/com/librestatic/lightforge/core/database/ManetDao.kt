@@ -33,7 +33,7 @@ data class MediaRef(val volumeName:String,val mediaStoreId:Long)
 data class ScanCoverage(val total: Long, val scanned: Long)
 data class Shot(val volumeName: String, val mediaStoreId: Long, val mediaType: Int,
     val generationModified: Long, val timelineSortMillis: Long, val starred: Boolean,
-    val width:Int=0,val height:Int=0,val relativePath:String?=null)
+    val width:Int=0,val height:Int=0,val relativePath:String?=null,val displayName:String?=null,val sizeBytes:Long=0,val durationMillis:Long=0,val dateTakenMillis:Long?=null)
 data class DirectoryRow(val volumeName: String, val path: String, val total: Long, val blocked: Boolean)
 data class PersonRow(val clusterId: String, val displayName: String?, val total: Long)
 data class FaceRow(val clusterId: String, val faceOrdinal: Int, val displayName: String?)
@@ -163,7 +163,7 @@ interface ManetDao {
     suspend fun scanCoverage(version: String): ScanCoverage
 
     @Query("""SELECT m.volumeName,m.mediaStoreId,m.mediaType,m.generationModified,m.timelineSortMillis,
-        m.width,m.height,m.relativePath,$Star AS starred FROM media_items m LEFT JOIN manet_star s
+        m.width,m.height,m.relativePath,m.displayName,m.sizeBytes,m.durationMillis,m.dateTakenMillis,$Star AS starred FROM media_items m LEFT JOIN manet_star s
         ON m.volumeName=s.volumeName AND m.mediaStoreId=s.mediaStoreId
         WHERE $Visible AND (:favorites=0 OR $Star=1)
         AND (:volume IS NULL OR (m.volumeName=:volume AND IFNULL(m.relativePath,'')=:folder))
@@ -199,6 +199,13 @@ interface ManetDao {
         UNION ALL SELECT '@pending',e.faceOrdinal,'待归类' $MissingFace AND e.volumeName=:volume AND e.mediaStoreId=:id ORDER BY 2""")
     fun faces(volume: String,id: Long): Flow<List<FaceRow>>
 
+    @Query("""SELECT p.volumeName,p.mediaStoreId,p.faceOrdinal $People
+        WHERE $Visible AND p.clusterId=:cluster AND c.isHidden=0""")
+    suspend fun selectedFaces(cluster:String,video:Boolean):List<SelectedFace>
+
+    @Insert(onConflict=OnConflictStrategy.REPLACE)
+    suspend fun starMany(entries:List<ManetStar>)
+
     @Query("SELECT f.* FROM detected_faces f JOIN person_memberships p ON p.volumeName=f.volumeName " +
         "AND p.mediaStoreId=f.mediaStoreId AND p.faceOrdinal=f.faceOrdinal JOIN media_items m " +
         "ON m.volumeName=f.volumeName AND m.mediaStoreId=f.mediaStoreId WHERE " + ManetEligible +
@@ -218,3 +225,5 @@ interface ManetDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun block(items: List<ManetBlock>)
     @Delete suspend fun restore(items: List<ManetBlock>)
 }
+
+data class SelectedFace(val volumeName:String,val mediaStoreId:Long,val faceOrdinal:Int)

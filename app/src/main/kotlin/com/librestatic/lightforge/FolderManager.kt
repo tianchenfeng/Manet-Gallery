@@ -30,6 +30,9 @@ internal fun FolderManager(dao:ManetDao,backup:FolderBackup,onChanged:()->Unit) 
     var status by remember { mutableStateOf("") }
     var proposal by remember { mutableStateOf<FolderRules?>(null) }
     var importing by remember { mutableStateOf(false) }
+    androidx.activity.compose.BackHandler(selected.isNotEmpty() || query.isNotEmpty()) {
+        if(selected.isNotEmpty()) selected=emptySet() else query=""
+    }
     val visible=remember(rows,filter,query,white) {
         rows.filter {
             (filter==0 || (filter==1 && it.blocked!=white) || (filter==2 && it.blocked)) &&

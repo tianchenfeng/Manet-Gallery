@@ -12,7 +12,10 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -104,9 +107,11 @@ internal fun ManetViewer(shots: List<Shot>,start: Int,options: PlayOptions?,db: 
     var paused by remember { mutableStateOf(false) }
     var mute by remember { mutableStateOf(options?.mute ?: false) }
     var controls by remember { mutableStateOf(true) }
-    val playing=foreground && !paused
+    var info by remember {mutableStateOf(false)}
+    var forward by remember {mutableStateOf(true)}
+    val playing=foreground && !paused && !info
     fun move(next: Boolean) {
-        if(if(next) queue.advance() else queue.back()) epoch++
+        if(if(next) queue.advance() else queue.back()) {forward=next;epoch++}
         else if(next && options!=null) close()
     }
     BackHandler(onBack=close)
@@ -142,12 +147,34 @@ internal fun ManetViewer(shots: List<Shot>,start: Int,options: PlayOptions?,db: 
         LaunchedEffect(controls,playing,epoch) {
             if(controls && playing && options!=null) { delay(2500); controls=false }
         }
+        val motion=remember {
+            val pref=context.getSharedPreferences("manet",0)
+            val mode=if(options==null) pref.getInt("browseMotion",0) else pref.getInt("slideMotion",3)
+            if(mode==2) listOf(0,3,4,5,6,7,8,9).random() else mode
+        }
+        val progress=remember {Animatable(if(epoch==0 || motion==1) 1f else 0f)}
+        LaunchedEffect(ready){if(ready && progress.value<1f) progress.animateTo(1f,tween(if(options==null) 230 else 380))}
+        val motionLayer=Modifier.graphicsLayer {
+            val left=1f-progress.value
+            when(motion) {
+                0 -> translationX=size.width*left*(if(forward) 1f else -1f)
+                3 -> alpha=progress.value
+                4,5 -> {alpha=progress.value;scaleX=1f-.16f*left;scaleY=scaleX;if(motion==5) rotationZ=left*16f}
+                6,7 -> translationX=size.width*left*(if(motion==6) -1f else 1f)
+                8,9 -> translationY=size.height*left*(if(motion==8) -1f else 1f)
+            }
+        }
         Box(Modifier.fillMaxSize().background(Color.Black).clickable { controls=!controls }
             .pointerInput(epoch) {
-                var drag=0f
-                detectHorizontalDragGestures(onDragStart={ drag=0f },
-                    onDragEnd={ if(kotlin.math.abs(drag)>64.dp.toPx()) move(drag<0) }) { _,x -> drag+=x }
+                var x=0f;var y=0f
+                detectDragGestures(onDragStart={x=0f;y=0f},onDragEnd={
+                    if(kotlin.math.abs(y)>kotlin.math.abs(x)) {
+                        if(y < -54.dp.toPx()) {controls=true;info=true}
+                        else if(y>90.dp.toPx()) close()
+                    } else if(kotlin.math.abs(x)>48.dp.toPx()) move(x<0)
+                }) { _,delta -> x+=delta.x;y+=delta.y }
             },contentAlignment=Alignment.Center) {
+            if(info) MediaInfo(shot,db){info=false}
             if(video) {
                 var aspect by remember { mutableFloatStateOf(1f) }
                 val player=remember { ExoPlayer.Builder(context).build() }
@@ -166,7 +193,7 @@ internal fun ManetViewer(shots: List<Shot>,start: Int,options: PlayOptions?,db: 
                     onDispose { player.release() }
                 }
                 SideEffect { player.volume=if(mute) 0f else 1f; player.playWhenReady=playing && !failed }
-                AndroidView(factory={ TextureView(it).also(player::setVideoTextureView) },modifier=Modifier.aspectRatio(aspect))
+                AndroidView(factory={ TextureView(it).also(player::setVideoTextureView) },modifier=Modifier.aspectRatio(aspect).then(motionLayer))
             } else {
                 val image by produceState<android.graphics.Bitmap?>(null) {
                     try {
@@ -180,7 +207,7 @@ internal fun ManetViewer(shots: List<Shot>,start: Int,options: PlayOptions?,db: 
                         ready=true
                     } catch(e: CancellationException) { throw e } catch(_:Exception) { failed=true }
                 }
-                image?.let { Image(it.asImageBitmap(),null,Modifier.fillMaxSize()) }
+                image?.let { Image(it.asImageBitmap(),null,Modifier.fillMaxSize().then(motionLayer)) }
             }
             if(failed) Text("此媒体无法读取",color=Color.White)
             if(controls || paused) {
@@ -194,6 +221,7 @@ internal fun ManetViewer(shots: List<Shot>,start: Int,options: PlayOptions?,db: 
                                     android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
                                 else android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
                             }) { Text(if(horizontal) "竖屏" else "横屏",color=Color.White) }
+                            TextButton(onClick={info=true}){Text("详情",color=Color.White)}
                             TextButton(onClick={ move(false) }) { Text("上一项",color=Color.White) }
                             if(video || options!=null) TextButton(onClick={ paused=!paused }) { Text(if(paused) "继续" else "暂停",color=Color.White) }
                             TextButton(onClick={ move(true) }) { Text("下一项",color=Color.White) }
@@ -264,6 +292,73 @@ internal fun ManetViewer(shots: List<Shot>,start: Int,options: PlayOptions?,db: 
                     }
                 }
             }
+        }
+    }
+}
+
+private val motions=listOf("自然","无","随机","渐变","缩放","旋转","左进","右进","上进","下进")
+
+@Composable internal fun MotionOption(label:String,key:String,default:Int) {
+    val prefs=LocalContext.current.getSharedPreferences("manet",0)
+    var choice by remember { mutableIntStateOf(prefs.getInt(key,default)) }
+    var show by remember {mutableStateOf(false)}
+    ListItem(headlineContent={Text(label)},trailingContent={Text(motions[choice])},modifier=Modifier.clickable{show=true})
+    HorizontalDivider()
+    if(show) AlertDialog(onDismissRequest={show=false},title={Text(label)},text={
+        LazyColumn {items(motions.size){i->
+            Row(Modifier.fillMaxWidth().clickable{choice=i;prefs.edit().putInt(key,i).apply();show=false}.padding(vertical=13.dp)) {
+                Text(motions[i],Modifier.weight(1f))
+                if(choice==i) Text("✓",color=MaterialTheme.colorScheme.primary)
+            }
+        }}
+    },confirmButton={TextButton(onClick={show=false}){Text("取消")}})
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable private fun MediaInfo(s:Shot,db:GalleryDatabase,close:()->Unit) {
+    val context=LocalContext.current
+    val faces by remember(s){db.manet().faces(s.volumeName,s.mediaStoreId)}.collectAsState(emptyList())
+    val exif by produceState<MediaExifEntity?>(null,s) {
+        value=db.libraryDao().exif(s.volumeName,s.mediaStoreId)?.takeIf{it.generationModified==s.generationModified}
+    }
+    val prefs=remember {context.getSharedPreferences("manet-notes",0)}
+    val key="${s.volumeName}/${s.mediaStoreId}/${s.generationModified}"
+    var note by remember(key){mutableStateOf(prefs.getString(key,"").orEmpty())}
+    ModalBottomSheet(onDismissRequest=close) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal=20.dp).imePadding(),
+            verticalArrangement=Arrangement.spacedBy(12.dp)) {
+            val time=s.dateTakenMillis?.takeIf{it>0} ?: s.timelineSortMillis
+            Text(java.text.SimpleDateFormat("yyyy年M月d日 E · HH:mm",java.util.Locale.CHINA).format(java.util.Date(time)),
+                style=MaterialTheme.typography.titleLarge)
+            OutlinedTextField(note,{note=it.take(1000);prefs.edit().putString(key,note).apply()},
+                Modifier.fillMaxWidth(),placeholder={Text("添加本机说明…")},maxLines=4)
+            if(faces.isNotEmpty()) {
+                Text("人物",style=MaterialTheme.typography.titleMedium)
+                androidx.compose.foundation.lazy.LazyRow(horizontalArrangement=Arrangement.spacedBy(14.dp)) {
+                    items(faces){face->
+                        val tile by produceState<CoverFace?>(null,face){value=db.manet().faceAt(s.volumeName,s.mediaStoreId,face.faceOrdinal)}
+                        Column(horizontalAlignment=Alignment.CenterHorizontally){
+                            FaceTile(tile,76)
+                            face.displayName?.let {Text(it)}
+                            if(face.clusterId=="@pending") Text("待归类")
+                        }
+                    }
+                }
+            }
+            exif?.let { e->
+                if(e.locationReadWithPermission && e.latitude!=null && e.longitude!=null &&
+                    context.checkSelfPermission(android.Manifest.permission.ACCESS_MEDIA_LOCATION)==android.content.pm.PackageManager.PERMISSION_GRANTED)
+                    Text("拍摄位置  ${e.latitude}, ${e.longitude}")
+                val camera=listOfNotNull(e.make,e.model,e.lensModel,e.exposureTime,e.iso?.let{"ISO $it"}).joinToString(" · ")
+                if(camera.isNotBlank()) Text(camera)
+            }
+            HorizontalDivider()
+            Text("详细信息",style=MaterialTheme.typography.titleMedium)
+            Text(s.displayName.orEmpty())
+            Text("${s.width} × ${s.height}  ·  "+android.text.format.Formatter.formatFileSize(context,s.sizeBytes)+
+                if(s.mediaType==3) "  ·  ${s.durationMillis/1000} 秒" else "")
+            Text(s.volumeName+"/"+s.relativePath.orEmpty())
+            Spacer(Modifier.height(28.dp))
         }
     }
 }
